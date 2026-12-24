@@ -1,0 +1,171 @@
+/*
+ * Jobiba Careers: the careers page. It takes the theme's own font, text
+ * colour, link colour and button look; these rules only lay the list out.
+ */
+.jobiba-careers {
+	box-sizing: border-box;
+	max-width: 100%;
+}
+
+.jobiba-careers *,
+.jobiba-careers *::before,
+.jobiba-careers *::after {
+	box-sizing: inherit;
+}
+
+.jobiba-careers__count {
+	margin: 0 0 0.75em;
+	font-weight: 600;
+}
+
+.jobiba-careers__search {
+	margin: 0 0 1em;
+}
+
+.jobiba-careers__search label {
+	display: block;
+	margin-bottom: 0.35em;
+	font-size: 0.9em;
+}
+
+.jobiba-careers__search input {
+	width: 100%;
+	max-width: 26em;
+	min-height: 44px;
+	padding: 0.5em 0.75em;
+	font: inherit;
+	font-size: max(16px, 1em);
+	color: inherit;
+	background: transparent;
+	border: 1px solid currentColor;
+	border-radius: 6px;
+}
+
+.jobiba-careers__list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	border-top: 1px solid rgba(128, 128, 128, 0.35);
+}
+
+.jobiba-careers__item {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75em 1.25em;
+	margin: 0;
+	padding: 1em 0;
+	border-bottom: 1px solid rgba(128, 128, 128, 0.35);
+}
+
+.jobiba-careers__item[hidden] {
+	display: none;
+}
+
+.jobiba-careers__main {
+	flex: 1 1 16em;
+	min-width: 0;
+}
+
+.jobiba-careers__title {
+	font-size: 1.1em;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.jobiba-careers__new {
+	display: inline-block;
+	margin-left: 0.4em;
+	padding: 0.1em 0.5em;
+	font-size: 0.75em;
+	font-weight: 600;
+	border: 1px solid currentColor;
+	border-radius: 999px;
+	vertical-align: middle;
+}
+
+.jobiba-careers__item .jobiba-careers__facts,
+.jobiba-careers__item .jobiba-careers__pay {
+	display: block;
+	margin-top: 0.25em;
+	font-size: 0.92em;
+}
+
+.jobiba-careers__facts {
+	opacity: 0.8;
+}
+
+.jobiba-careers__apply {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	padding: 0.5em 1.25em;
+	text-decoration: none;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+/* Some themes underline every link in a page's text; a button label is not underlined. */
+.jobiba-careers a.jobiba-careers__apply.jobiba-careers__apply.jobiba-careers__apply.jobiba-careers__apply {
+	text-decoration: none;
+}
+
+.jobiba-careers__more,
+.jobiba-careers__note,
+.jobiba-careers__credit {
+	margin: 1em 0 0;
+	font-size: 0.9em;
+}
+
+.jobiba-careers__note {
+	opacity: 0.8;
+}
+
+.jobiba-careers__notice {
+	margin: 0 0 1em;
+}
+
+.jobiba-careers__admin {
+	margin: 0 0 1em;
+	padding: 0.75em 1em;
+	font-size: 0.9em;
+	border: 1px dashed currentColor;
+	border-radius: 6px;
+}
+
+.jobiba-careers__back {
+	margin: 0 0 1em;
+}
+
+.jobiba-careers__job-title {
+	margin: 0 0 0.35em;
+	overflow-wrap: anywhere;
+}
+
+.jobiba-careers--job .jobiba-careers__facts,
+.jobiba-careers__job-title ~ .jobiba-careers__facts,
+.jobiba-careers__job-title ~ .jobiba-careers__pay {
+	margin: 0 0 0.35em;
+}
+
+.jobiba-careers__actions {
+	margin: 1em 0;
+}
+
+.jobiba-careers__ad {
+	margin: 1em 0;
+	overflow-wrap: anywhere;
+}
+
+.jobiba-careers__ad h3,
+.jobiba-careers__ad h4 {
+	margin: 1.25em 0 0.5em;
+	font-size: 1.1em;
+}
+
+@media (max-width: 480px) {
+	.jobiba-careers__item .jobiba-careers__apply {
+		width: 100%;
+	}
+}

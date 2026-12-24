@@ -1,0 +1,62 @@
+/* Jobiba Careers: the plugin's own admin screens. */
+.jobiba-careers-form {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 12px 20px;
+	margin: 8px 0 4px;
+}
+
+.jobiba-careers-field {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	min-width: 0;
+}
+
+.jobiba-careers-field--wide {
+	grid-column: 1 / -1;
+}
+
+.jobiba-careers-field > label,
+.jobiba-careers-field > legend {
+	display: block;
+	margin-bottom: 4px;
+	padding: 0;
+	font-weight: 600;
+}
+
+.jobiba-careers-field input[type="text"],
+.jobiba-careers-field select {
+	max-width: 100%;
+}
+
+.jobiba-careers-field #jobiba_location {
+	width: 100%;
+	max-width: 32em;
+}
+
+.jobiba-careers-field input[type="number"] {
+	width: 9em;
+}
+
+.jobiba-careers-field .description {
+	display: block;
+	margin-top: 4px;
+}
+
+.jobiba-careers-error {
+	color: #b32d2e;
+}
+
+.jobiba-careers-inline {
+	display: inline-block;
+	margin: 0 6px 6px 0;
+}
+
+.column-jobiba_state {
+	width: 18%;
+}
+
+.column-jobiba_applicants {
+	width: 10%;
+}
