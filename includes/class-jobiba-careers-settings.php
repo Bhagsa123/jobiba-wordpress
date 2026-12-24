@@ -52,15 +52,13 @@ final class Jobiba_Careers_Settings {
 	}
 
 	/**
-	 * Only an administrator, from this site's own form.
-	 *
-	 * @param string $action The form's action name.
+	 * Only an administrator changes these settings. Each handler below also
+	 * checks its own form's nonce, right before it reads anything.
 	 */
-	private static function guard( $action ) {
+	private static function administrators_only() {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You are not allowed to change these settings.', 'jobiba-careers' ), '', array( 'response' => 403 ) );
 		}
-		check_admin_referer( $action );
 	}
 
 	/**
@@ -105,7 +103,8 @@ final class Jobiba_Careers_Settings {
 	 * Save the form.
 	 */
 	public static function save() {
-		self::guard( self::NONCE );
+		self::administrators_only();
+		check_admin_referer( self::NONCE );
 
 		$key_changed = false;
 		if ( ! Jobiba_Careers_API::key_from_config() ) {
@@ -148,7 +147,8 @@ final class Jobiba_Careers_Settings {
 	 * "Check the connection".
 	 */
 	public static function check() {
-		self::guard( 'jobiba_careers_check' );
+		self::administrators_only();
+		check_admin_referer( 'jobiba_careers_check' );
 		list( $type, $message ) = self::connection();
 		self::back( $type, $message );
 	}
@@ -157,7 +157,8 @@ final class Jobiba_Careers_Settings {
 	 * "Refresh the jobs now".
 	 */
 	public static function refresh() {
-		self::guard( 'jobiba_careers_refresh' );
+		self::administrators_only();
+		check_admin_referer( 'jobiba_careers_refresh' );
 		Jobiba_Careers_Data::flush();
 		delete_transient( 'jobiba_careers_states_read' );
 		self::back( 'success', __( 'This site forgot its copy of the jobs. The next view of the careers page reads them from Jobiba again.', 'jobiba-careers' ) );
@@ -167,7 +168,8 @@ final class Jobiba_Careers_Settings {
 	 * "Create a careers page": a page that holds the careers block, published at once.
 	 */
 	public static function create_page() {
-		self::guard( 'jobiba_careers_create_page' );
+		self::administrators_only();
+		check_admin_referer( 'jobiba_careers_create_page' );
 		if ( ! current_user_can( 'publish_pages' ) ) {
 			self::back( 'error', __( 'You are not allowed to publish pages on this site.', 'jobiba-careers' ) );
 		}

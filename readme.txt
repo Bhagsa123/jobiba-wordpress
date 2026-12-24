@@ -4,7 +4,7 @@ Tags: careers, jobs, job board, recruitment, woocommerce
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -96,10 +96,16 @@ Yes. The careers page is ordinary page content. If a caching plugin keeps the pa
 
 == Changelog ==
 
+= 1.0.1 =
+* The settings screen checks each form's security token in the same place where it reads the form. Nothing works differently.
+
 = 1.0.0 =
 * First version: the careers page (block and shortcode), job posting, closing, and the WooCommerce compatibility declarations.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+A small tidy-up of the settings screen's code. Nothing works differently.
 
 = 1.0.0 =
 First version.
