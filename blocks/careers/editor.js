@@ -16,6 +16,7 @@
 	var SelectControl = wp.components.SelectControl;
 	var Disabled = wp.components.Disabled;
 	var ServerSideRender = wp.serverSideRender;
+	var TEMPLATES = [ 'board', 'cards', 'places', 'spotlight', 'classic' ];
 
 	wp.blocks.registerBlockType( 'jobiba/careers', {
 		edit: function ( props ) {
@@ -30,6 +31,24 @@
 					el(
 						PanelBody,
 						{ title: __( 'List of jobs', 'jobiba-careers' ), initialOpen: true },
+						el( SelectControl, {
+							label: __( 'Template', 'jobiba-careers' ),
+							help: __( 'The colour and the corners are set in the Jobiba Careers settings.', 'jobiba-careers' ),
+							value: TEMPLATES.indexOf( attributes.layout ) === -1 ? '' : attributes.layout,
+							options: [
+								{ label: __( 'As in the settings', 'jobiba-careers' ), value: '' },
+								{ label: __( 'Board', 'jobiba-careers' ), value: 'board' },
+								{ label: __( 'Cards', 'jobiba-careers' ), value: 'cards' },
+								{ label: __( 'By place', 'jobiba-careers' ), value: 'places' },
+								{ label: __( 'Spotlight', 'jobiba-careers' ), value: 'spotlight' },
+								{ label: __( 'Classic list', 'jobiba-careers' ), value: 'classic' }
+							],
+							onChange: function ( value ) {
+								set( { layout: TEMPLATES.indexOf( value ) === -1 ? '' : value } );
+							},
+							__nextHasNoMarginBottom: true,
+							__next40pxDefaultSize: true
+						} ),
 						el( RangeControl, {
 							label: __( 'How many jobs to list', 'jobiba-careers' ),
 							help: __( '0 lists every open job (up to 100, newest first).', 'jobiba-careers' ),
@@ -43,8 +62,8 @@
 							__next40pxDefaultSize: true
 						} ),
 						el( ToggleControl, {
-							label: __( 'Search box above a long list', 'jobiba-careers' ),
-							help: __( 'Shown from 8 jobs.', 'jobiba-careers' ),
+							label: __( 'Search box and filters', 'jobiba-careers' ),
+							help: __( 'Shown when the list is long enough to need them: from 4 or 5 jobs in a template, from 8 in the Classic list.', 'jobiba-careers' ),
 							checked: attributes.search !== false,
 							onChange: function ( value ) {
 								set( { search: !! value } );

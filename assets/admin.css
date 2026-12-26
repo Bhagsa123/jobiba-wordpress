@@ -60,3 +60,120 @@
 .column-jobiba_applicants {
 	width: 10%;
 }
+
+/* The settings screen: the template picker. */
+.jobiba-careers-templates {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+	gap: 12px;
+	max-width: 1100px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.jobiba-careers-template {
+	position: relative;
+	display: block;
+	padding: 12px 12px 14px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 8px;
+	cursor: pointer;
+}
+
+.jobiba-careers-template:hover {
+	border-color: #8c8f94;
+}
+
+.jobiba-careers-template:has(input:checked) {
+	border-color: #2271b1;
+	box-shadow: 0 0 0 1px #2271b1;
+}
+
+.jobiba-careers-template:has(input:focus-visible) {
+	outline: 2px solid #2271b1;
+	outline-offset: 2px;
+}
+
+.jobiba-careers-template input[type="radio"] {
+	position: absolute;
+	top: 12px;
+	inset-inline-end: 8px;
+	margin: 0;
+}
+
+.jobiba-careers-template strong {
+	display: block;
+	margin: 10px 0 2px;
+}
+
+.jobiba-careers-template > span:last-child {
+	display: block;
+	color: #50575e;
+	font-size: 12px;
+	line-height: 1.45;
+}
+
+/* A small drawing of each template, made of four boxes. */
+.jobiba-careers-art {
+	display: grid;
+	gap: 5px;
+	width: calc(100% - 28px);
+	height: 86px;
+	padding: 8px;
+	background: #f6f7f7;
+	border-radius: 6px;
+	box-sizing: border-box;
+}
+
+.jobiba-careers-art i {
+	display: block;
+	background: #c3c4c7;
+	border-radius: 3px;
+}
+
+.jobiba-careers-art--board {
+	grid-template-rows: 26px 1fr 1fr 1fr;
+}
+
+.jobiba-careers-art--board i:first-child {
+	background: #8c8f94;
+}
+
+.jobiba-careers-art--cards {
+	grid-template-columns: 1fr 1fr;
+	grid-template-rows: 1fr 1fr;
+}
+
+.jobiba-careers-art--places {
+	grid-template-rows: 10px 1fr 10px 1fr;
+}
+
+.jobiba-careers-art--places i:nth-child(odd) {
+	width: 45%;
+	background: #8c8f94;
+}
+
+.jobiba-careers-art--spotlight {
+	grid-template-rows: 34px 1fr 1fr 1fr;
+}
+
+.jobiba-careers-art--spotlight i:first-child {
+	background: #50575e;
+}
+
+.jobiba-careers-art--classic {
+	grid-template-rows: repeat(4, 1fr);
+	gap: 9px;
+	padding-block: 12px;
+}
+
+.jobiba-careers-art--classic i {
+	height: 3px;
+	align-self: center;
+}
+
+.jobiba-careers-colour {
+	width: 8em;
+}

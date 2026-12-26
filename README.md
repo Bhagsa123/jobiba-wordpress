@@ -3,16 +3,41 @@
 A free plugin that connects a WordPress or WooCommerce site to the company's employer account on
 [Jobiba](https://jobiba.com), a job site. One plugin serves both: WooCommerce is itself a WordPress plugin.
 
+![The Board template of the careers page, with a search box and filters](media/banner-1544x500.png)
+
 ## What it does
 
 - **A careers page on your own site.** Add the block "Jobiba Careers" or the shortcode `[jobiba_careers]` to any
-  page. It lists your open jobs on Jobiba in your theme's own fonts, colours and buttons. A job title opens the
-  job's text on your site. The Apply button opens the job on Jobiba, where people apply.
+  page. It lists your open jobs on Jobiba in one of five templates: Board, Cards, By place, Spotlight or Classic
+  list. A job title opens the job's text on your site. The Apply button opens the job on Jobiba, where people
+  apply.
+- **Your site's look.** Every template uses your theme's own fonts. Choose your brand colour for the buttons and
+  marks, or leave it empty to keep your theme's colours, and choose soft, round or square corners. From 5 jobs a
+  template shows a search box, and from 4 jobs it shows filters by place and by job type where the jobs differ in
+  them. They only hide jobs that are already on the page.
 - **Job posting from WordPress.** Write a job under "Jobiba" in your dashboard and press Publish. The job is sent to
   your Jobiba account. Switching it to Draft, or moving it to the bin, closes it on Jobiba.
 - **WooCommerce.** The same plugin. It declares itself compatible with High-Performance Order Storage and the
   block-based cart and checkout, and one setting lets shop managers post and close jobs (off unless you tick it).
   It reads and changes no order, product, customer or checkout.
+
+## Pictures
+
+The pictures show a made-up bakery's site with sample jobs.
+
+| Board | Cards |
+| --- | --- |
+| ![The Board template](media/screenshot-1.png) | ![The Cards template](media/screenshot-2.png) |
+
+| By place | Spotlight, in a chosen colour |
+| --- | --- |
+| ![The By place template](media/screenshot-3.png) | ![The Spotlight template in a chosen colour](media/screenshot-4.png) |
+
+| One job, with its Apply button | Posting a job from WordPress |
+| --- | --- |
+| ![One job on the site with its Apply button](media/screenshot-5.png) | ![Posting a job from the WordPress dashboard](media/screenshot-6.png) |
+
+![The settings: the five templates, the colour and the corners](media/screenshot-7.png)
 
 ## What to know first
 
@@ -29,6 +54,9 @@ A free plugin that connects a WordPress or WooCommerce site to the company's emp
   careers page itself is a normal page of your site.
 - The plugin adds no link or credit to Jobiba on your site unless you switch that on in its settings. The Apply
   buttons always go to Jobiba.
+- The templates load nothing from another site: no fonts, images or scripts.
+- To use another template on one page, set it on the block, or write `[jobiba_careers layout="cards"]`. The keys
+  are `board`, `cards`, `places`, `spotlight` and `classic`.
 
 ## Install
 
@@ -73,9 +101,10 @@ job on jobiba.com in a new tab; from then on Jobiba's [terms of use](https://job
 | `jobiba-careers.php` | The plugin's main file: its header, constants and start-up. |
 | `includes/` | The code: the one place that calls Jobiba, the site's copies of the jobs, the careers page, job posting, the settings, the WooCommerce part. |
 | `blocks/careers/` | The block "Jobiba Careers". |
-| `assets/` | The careers page's style and its small search script, and the admin style. |
+| `assets/` | The careers page's style (all five templates) and its small search and filter script, and the admin style. |
 | `readme.txt` | The plugin's readme in WordPress's own format. |
 | `uninstall.php` | What is removed when the plugin is deleted. It closes nothing on Jobiba. |
+| `media/` | The pictures on this page, and the icon and banner for the plugin's page in the WordPress.org directory. They are not part of the plugin. |
 
 Plain PHP, CSS and JavaScript: no build step and no dependencies. To work on it, clone this repository into
 `wp-content/plugins/jobiba-careers`.

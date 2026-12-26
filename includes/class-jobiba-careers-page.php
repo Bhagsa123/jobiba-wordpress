@@ -1,7 +1,8 @@
 <?php
 /**
  * The careers page: the block "Jobiba Careers" and the shortcode
- * [jobiba_careers]. Both draw the same thing, in the theme's own look:
+ * [jobiba_careers]. Both draw the same thing, in the template the site
+ * chose (Jobiba_Careers_Templates; "Classic list" is drawn here):
  *
  *   {page}                    the account's open jobs
  *   {page}?jobiba_job={slug}  one job with its text and an Apply button
@@ -180,7 +181,7 @@ final class Jobiba_Careers_Page {
 	}
 
 	/**
-	 * [jobiba_careers limit="0" search="yes" details="site"]
+	 * [jobiba_careers limit="0" search="yes" details="site" layout=""]
 	 *
 	 * @param array|string $atts The shortcode's attributes.
 	 * @return string
@@ -191,6 +192,7 @@ final class Jobiba_Careers_Page {
 				'limit'   => 0,
 				'search'  => 'yes',
 				'details' => 'site',
+				'layout'  => '',
 			),
 			is_array( $atts ) ? $atts : array(),
 			self::SHORTCODE
@@ -200,8 +202,9 @@ final class Jobiba_Careers_Page {
 				'limit'   => (int) $atts['limit'],
 				'search'  => ! in_array( strtolower( (string) $atts['search'] ), array( 'no', '0', 'false', 'off' ), true ),
 				'details' => 'jobiba' === strtolower( (string) $atts['details'] ) ? 'jobiba' : 'site',
+				'layout'  => (string) $atts['layout'],
 			),
-			'class="jobiba-careers"'
+			false
 		);
 	}
 
@@ -218,8 +221,9 @@ final class Jobiba_Careers_Page {
 				'limit'   => isset( $attributes['limit'] ) ? (int) $attributes['limit'] : 0,
 				'search'  => ! isset( $attributes['search'] ) || (bool) $attributes['search'],
 				'details' => isset( $attributes['details'] ) && 'jobiba' === $attributes['details'] ? 'jobiba' : 'site',
+				'layout'  => isset( $attributes['layout'] ) && is_string( $attributes['layout'] ) ? $attributes['layout'] : '',
 			),
-			get_block_wrapper_attributes( array( 'class' => 'jobiba-careers' ) )
+			true
 		);
 	}
 
@@ -248,14 +252,37 @@ final class Jobiba_Careers_Page {
 	}
 
 	/**
-	 * The careers page.
+	 * The wrapper element's attributes for a template (escaped).
 	 *
-	 * @param array  $options limit, search, details.
-	 * @param string $wrapper The wrapper element's attributes (already escaped).
+	 * @param string $layout   A template's key.
+	 * @param bool   $is_block Drawn as the block (it then takes the block's own classes and styles too).
 	 * @return string
 	 */
-	private static function render( array $options, $wrapper ) {
+	private static function wrapper( $layout, $is_block ) {
+		$look = Jobiba_Careers_Templates::wrapper( $layout );
+		if ( $is_block ) {
+			$extra = array( 'class' => $look['class'] );
+			if ( '' !== $look['style'] ) {
+				$extra['style'] = $look['style'];
+			}
+			return get_block_wrapper_attributes( $extra );
+		}
+		return 'class="' . esc_attr( $look['class'] ) . '"' . ( '' === $look['style'] ? '' : ' style="' . esc_attr( $look['style'] ) . '"' );
+	}
+
+	/**
+	 * The careers page.
+	 *
+	 * @param array $options  limit, search, details, layout ('' = the template chosen in the settings).
+	 * @param bool  $is_block Drawn as the block.
+	 * @return string
+	 */
+	private static function render( array $options, $is_block ) {
 		wp_enqueue_style( 'jobiba-careers' );
+
+		$settings          = jobiba_careers_settings();
+		$options['layout'] = Jobiba_Careers_Templates::layout_key( isset( $options['layout'] ) ? $options['layout'] : '', $settings['layout'] );
+		$wrapper           = self::wrapper( $options['layout'], $is_block );
 
 		if ( ! Jobiba_Careers_API::has_key() ) {
 			$note = self::admin_note( __( 'Jobiba Careers: add your Jobiba API key to show your open jobs here.', 'jobiba-careers' ) );
@@ -265,7 +292,7 @@ final class Jobiba_Careers_Page {
 		$base = self::careers_url();
 		$view = '' !== $base && self::is_job_request() ? self::view() : null;
 		if ( $view ) {
-			return '<div ' . $wrapper . '>' . self::render_job( $view, $base ) . '</div>';
+			return '<div ' . $wrapper . '>' . self::render_job( $view, $base, $options['layout'] ) . '</div>';
 		}
 		return '<div ' . $wrapper . ' data-jobiba-careers>' . self::render_list( $options, $base ) . '</div>';
 	}
@@ -273,7 +300,7 @@ final class Jobiba_Careers_Page {
 	/**
 	 * The list of open jobs.
 	 *
-	 * @param array  $options limit, search, details.
+	 * @param array  $options limit, search, details, layout.
 	 * @param string $base    The careers page's address, or ''.
 	 * @return string
 	 */
@@ -298,6 +325,10 @@ final class Jobiba_Careers_Page {
 		$limit = $options['limit'] > 0 ? min( 100, $options['limit'] ) : 0;
 		$shown = $limit ? array_slice( $jobs, 0, $limit ) : $jobs;
 		$total = max( (int) $list['total'], count( $jobs ) );
+
+		if ( 'classic' !== $options['layout'] ) {
+			return $html . Jobiba_Careers_Templates::jobs( $options['layout'], $list, $shown, $total, $options, $base ) . self::list_foot( $list, count( $shown ), $total );
+		}
 
 		$html .= '<p class="jobiba-careers__count">' . esc_html(
 			sprintf(
@@ -340,18 +371,32 @@ final class Jobiba_Careers_Page {
 		}
 		$html .= '</ul>';
 
-		if ( $total > count( $shown ) && '' !== $list['profile_url'] ) {
+		return $html . self::list_foot( $list, count( $shown ), $total );
+	}
+
+	/**
+	 * What every template ends with: how many jobs are listed, where people
+	 * apply, and the link to Jobiba when the site owner switched it on.
+	 *
+	 * @param array $list  From Jobiba_Careers_Data::jobs_list().
+	 * @param int   $shown Jobs on the page.
+	 * @param int   $total All open jobs.
+	 * @return string
+	 */
+	private static function list_foot( array $list, $shown, $total ) {
+		$html = '';
+		if ( $total > $shown && '' !== $list['profile_url'] ) {
 			$html .= '<p class="jobiba-careers__more">' . esc_html(
 				sprintf(
 					/* translators: 1: jobs listed here, 2: all open jobs. */
 					__( 'The newest %1$s of %2$s open jobs are listed here.', 'jobiba-careers' ),
-					number_format_i18n( count( $shown ) ),
+					number_format_i18n( $shown ),
 					number_format_i18n( $total )
 				)
 			) . ' <a href="' . esc_url( $list['profile_url'] ) . '" target="_blank" rel="noopener">' . esc_html__( 'See all of them on Jobiba', 'jobiba-careers' ) . '</a></p>';
 		}
 
-		$html    .= '<p class="jobiba-careers__note">' . esc_html__( 'You apply on Jobiba. It opens in a new tab.', 'jobiba-careers' ) . '</p>';
+		$html    .= self::apply_note();
 		$settings = jobiba_careers_settings();
 		if ( $settings['credit'] ) {
 			// Shown only when the site owner switched it on in the settings.
@@ -361,13 +406,23 @@ final class Jobiba_Careers_Page {
 	}
 
 	/**
-	 * One job.
+	 * Where people apply.
 	 *
-	 * @param array  $view state, job, html.
-	 * @param string $base The careers page's address.
 	 * @return string
 	 */
-	private static function render_job( array $view, $base ) {
+	private static function apply_note() {
+		return '<p class="jobiba-careers__note">' . esc_html__( 'You apply on Jobiba. It opens in a new tab.', 'jobiba-careers' ) . '</p>';
+	}
+
+	/**
+	 * One job.
+	 *
+	 * @param array  $view   state, job, html.
+	 * @param string $base   The careers page's address.
+	 * @param string $layout A template's key.
+	 * @return string
+	 */
+	private static function render_job( array $view, $base, $layout = 'classic' ) {
 		$back = '<p class="jobiba-careers__back"><a href="' . esc_url( $base ) . '">' . esc_html__( '← All open jobs', 'jobiba-careers' ) . '</a></p>';
 		if ( 'open' !== $view['state'] || empty( $view['job'] ) ) {
 			$text = 'gone' === $view['state']
@@ -375,7 +430,10 @@ final class Jobiba_Careers_Page {
 				: __( 'This job cannot be shown just now. Please try again in a minute.', 'jobiba-careers' );
 			return '<p class="jobiba-careers__notice">' . esc_html( $text ) . '</p>' . $back;
 		}
-		$job   = $view['job'];
+		$job = $view['job'];
+		if ( 'classic' !== $layout ) {
+			return Jobiba_Careers_Templates::job( $job, (string) $view['html'], $back, self::apply_note() );
+		}
 		$facts = self::facts( $job );
 		/* translators: %s: job title. */
 		$label = sprintf( __( 'Apply for %s (opens Jobiba in a new tab)', 'jobiba-careers' ), $job['title'] );
@@ -396,7 +454,6 @@ final class Jobiba_Careers_Page {
 			$html .= '<div class="jobiba-careers__ad">' . $view['html'] . '</div>';
 			$html .= $apply;
 		}
-		$html .= '<p class="jobiba-careers__note">' . esc_html__( 'You apply on Jobiba. It opens in a new tab.', 'jobiba-careers' ) . '</p>';
-		return $html;
+		return $html . self::apply_note();
 	}
 }

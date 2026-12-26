@@ -16,12 +16,21 @@ final class Jobiba_Careers_Settings {
 
 	const PAGE  = 'jobiba-careers-settings';
 	const NONCE = 'jobiba_careers_settings';
+	/** The tags of a template's small drawing on this screen. */
+	const ART_TAGS = array(
+		'span' => array(
+			'class'       => true,
+			'aria-hidden' => true,
+		),
+		'i'    => array(),
+	);
 
 	/**
 	 * Hooks.
 	 */
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
 		add_action( 'admin_post_jobiba_careers_save', array( __CLASS__, 'save' ) );
 		add_action( 'admin_post_jobiba_careers_check', array( __CLASS__, 'check' ) );
 		add_action( 'admin_post_jobiba_careers_refresh', array( __CLASS__, 'refresh' ) );
@@ -49,6 +58,20 @@ final class Jobiba_Careers_Settings {
 			self::PAGE,
 			array( __CLASS__, 'render' )
 		);
+	}
+
+	/**
+	 * The colour field of this screen uses WordPress's own colour picker.
+	 *
+	 * @param string $hook The admin screen's name.
+	 */
+	public static function assets( $hook ) {
+		if ( ! is_string( $hook ) || '_page_' . self::PAGE !== substr( $hook, -strlen( '_page_' . self::PAGE ) ) ) {
+			return;
+		}
+		wp_enqueue_style( 'wp-color-picker' );
+		wp_enqueue_script( 'wp-color-picker' );
+		wp_add_inline_script( 'wp-color-picker', 'jQuery( function ( $ ) { $( ".jobiba-careers-colour" ).wpColorPicker(); } );' );
 	}
 
 	/**
@@ -124,6 +147,9 @@ final class Jobiba_Careers_Settings {
 
 		$page    = isset( $_POST['jobiba_careers_page'] ) ? absint( wp_unslash( $_POST['jobiba_careers_page'] ) ) : 0;
 		$minutes = isset( $_POST['jobiba_cache_minutes'] ) ? absint( wp_unslash( $_POST['jobiba_cache_minutes'] ) ) : 15;
+		$layout  = isset( $_POST['jobiba_layout'] ) && is_string( $_POST['jobiba_layout'] ) ? sanitize_key( wp_unslash( $_POST['jobiba_layout'] ) ) : '';
+		$accent  = isset( $_POST['jobiba_accent'] ) && is_string( $_POST['jobiba_accent'] ) ? sanitize_text_field( wp_unslash( $_POST['jobiba_accent'] ) ) : '';
+		$corners = isset( $_POST['jobiba_corners'] ) && is_string( $_POST['jobiba_corners'] ) ? sanitize_key( wp_unslash( $_POST['jobiba_corners'] ) ) : '';
 		update_option(
 			'jobiba_careers_settings',
 			array(
@@ -131,6 +157,9 @@ final class Jobiba_Careers_Settings {
 				'cache_minutes' => min( 60, max( 5, $minutes ) ),
 				'credit'        => ! empty( $_POST['jobiba_credit'] ),
 				'shop_managers' => ! empty( $_POST['jobiba_shop_managers'] ) && class_exists( 'WooCommerce' ),
+				'layout'        => Jobiba_Careers_Templates::layout_key( $layout ),
+				'accent'        => Jobiba_Careers_Templates::clean_colour( $accent ),
+				'corners'       => Jobiba_Careers_Templates::corners_key( $corners ),
 			)
 		);
 		Jobiba_Careers_Data::flush();
@@ -260,6 +289,29 @@ final class Jobiba_Careers_Settings {
 		echo '<p class="description">' . esc_html__( 'The page that holds the block "Jobiba Careers" or the shortcode [jobiba_careers]. A job opens on the page that lists it. A list that is not in a page of its own (a sidebar or a footer) opens its jobs on this page.', 'jobiba-careers' ) . '</p>';
 		echo '</td></tr>';
 
+		// The template.
+		echo '<tr><th scope="row">' . esc_html__( 'Template', 'jobiba-careers' ) . '</th><td>';
+		echo '<fieldset class="jobiba-careers-templates"><legend class="screen-reader-text">' . esc_html__( 'Template of the careers page', 'jobiba-careers' ) . '</legend>';
+		foreach ( Jobiba_Careers_Templates::layouts() as $layout_key => $layout ) {
+			echo '<label class="jobiba-careers-template"><input type="radio" name="jobiba_layout" value="' . esc_attr( $layout_key ) . '"' . checked( $settings['layout'], $layout_key, false ) . '>';
+			echo wp_kses( Jobiba_Careers_Templates::art( $layout_key ), self::ART_TAGS );
+			echo '<strong>' . esc_html( $layout['name'] ) . '</strong><span>' . esc_html( $layout['about'] ) . '</span></label>';
+		}
+		echo '</fieldset>';
+		echo '<p class="description">' . esc_html__( 'How the careers page looks. Every template lists the same jobs with the same facts. A block or a shortcode can name another template for one place.', 'jobiba-careers' ) . '</p>';
+		echo '</td></tr>';
+
+		// The colour and the corners.
+		echo '<tr><th scope="row"><label for="jobiba_accent">' . esc_html__( 'Colour', 'jobiba-careers' ) . '</label></th><td>';
+		echo '<input type="text" class="jobiba-careers-colour" id="jobiba_accent" name="jobiba_accent" value="' . esc_attr( $settings['accent'] ) . '" maxlength="7" placeholder="#0a7d4b">';
+		echo '<p class="description">' . esc_html__( 'Your brand colour, for the buttons and marks of the careers page. The words on it are set to black or white, whichever reads better. Leave it empty to use your theme\'s own colours. The Classic list does not use it.', 'jobiba-careers' ) . '</p>';
+		echo '</td></tr>';
+		echo '<tr><th scope="row"><label for="jobiba_corners">' . esc_html__( 'Corners', 'jobiba-careers' ) . '</label></th><td><select id="jobiba_corners" name="jobiba_corners">';
+		foreach ( Jobiba_Careers_Templates::corners() as $corner_key => $corner_name ) {
+			echo '<option value="' . esc_attr( $corner_key ) . '"' . selected( $settings['corners'], $corner_key, false ) . '>' . esc_html( $corner_name ) . '</option>';
+		}
+		echo '</select></td></tr>';
+
 		// The copy.
 		echo '<tr><th scope="row"><label for="jobiba_cache_minutes">' . esc_html__( 'Keep the jobs for', 'jobiba-careers' ) . '</label></th><td>';
 		echo '<input type="number" class="small-text" id="jobiba_cache_minutes" name="jobiba_cache_minutes" min="5" max="60" step="1" value="' . esc_attr( (string) $settings['cache_minutes'] ) . '"> ' . esc_html__( 'minutes', 'jobiba-careers' );
@@ -310,7 +362,7 @@ final class Jobiba_Careers_Settings {
 		}
 		echo '</ul>';
 		echo '<p>' . esc_html__( 'To put the list anywhere else, add the block "Jobiba Careers" or the shortcode:', 'jobiba-careers' ) . ' <code>[jobiba_careers]</code> ';
-		echo esc_html__( 'Options:', 'jobiba-careers' ) . ' <code>[jobiba_careers limit="5" search="no" details="jobiba"]</code></p>';
+		echo esc_html__( 'Options:', 'jobiba-careers' ) . ' <code>[jobiba_careers limit="5" search="no" details="jobiba" layout="cards"]</code></p>';
 		echo '</div>';
 	}
 }

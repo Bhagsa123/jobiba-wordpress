@@ -4,11 +4,11 @@ Tags: careers, jobs, job board, recruitment, woocommerce
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-A careers page for your site in your theme's own look, with your open jobs on Jobiba. Post jobs from WordPress; people apply on Jobiba.
+A careers page for your site in five ready-made templates, with your open jobs on Jobiba. Post jobs from WordPress; people apply on Jobiba.
 
 == Description ==
 
@@ -16,7 +16,8 @@ Jobiba Careers connects your WordPress or WooCommerce site to your employer acco
 
 It does two things:
 
-* **A careers page on your own site.** Add the block "Jobiba Careers" (or the shortcode `[jobiba_careers]`) to any page. It lists your open jobs on Jobiba in your theme's own fonts, colours and buttons. A job title opens the job's text on your site; the Apply button opens the job on Jobiba, where people apply.
+* **A careers page on your own site.** Add the block "Jobiba Careers" (or the shortcode `[jobiba_careers]`) to any page. It lists your open jobs on Jobiba in one of five templates: Board, Cards, By place, Spotlight or Classic list. A job title opens the job's text on your site; the Apply button opens the job on Jobiba, where people apply.
+* **Your site's look.** Every template uses your theme's own fonts. Choose your brand colour for the buttons and marks, or leave it empty to keep your theme's colours, and choose soft, round or square corners. From 5 jobs a template shows a search box, and from 4 jobs it shows filters by place and by job type where the jobs differ in them.
 * **Job posting from WordPress.** Write a job under "Jobiba" in your dashboard and press Publish. The job is sent to your Jobiba account. Switching it to Draft, or moving it to the bin, closes it on Jobiba.
 
 What to know before you install it:
@@ -27,6 +28,7 @@ What to know before you install it:
 * Your site keeps its own copy of the list of jobs for 15 minutes (you can set 5 to 60), so a new or closed job can take that long to show.
 * A job opened on your site (`?jobiba_job=...`) is marked "noindex" for search engines, because the job's own page is on Jobiba. Your careers page itself is a normal page of your site.
 * The plugin adds no link or credit to Jobiba on your site unless you switch that on in its settings. The Apply buttons always go to Jobiba.
+* The templates load nothing from another site: no fonts, images or scripts. The search box and the filters only hide jobs that are already on the page; they send nothing anywhere.
 
 = WooCommerce =
 
@@ -75,6 +77,10 @@ On Jobiba. The Apply button opens the job on jobiba.com in a new tab. You read a
 
 Yes. Use the block or `[jobiba_careers limit="5" search="no"]` anywhere. A job title then opens on the careers page you chose in the settings. With `details="jobiba"` a job title opens the job on Jobiba instead.
 
+= Can I change how the careers page looks? =
+
+Yes. In Jobiba → Settings choose one of five templates: Board (a panel with your numbers and the search, then one wide card for each job), Cards (a grid of cards), By place (the jobs grouped under the place each one is in), Spotlight (your newest job in a large panel) or Classic list (a plain list that takes everything from your theme). You can also choose a colour and the shape of the corners. A block or a shortcode can use another template in one place: `[jobiba_careers layout="cards"]` (the names are `board`, `cards`, `places`, `spotlight` and `classic`).
+
 = Does a job have its own page on my site for search engines? =
 
 No. A job opened on your site is a view of your careers page and is marked "noindex", because the job's own page, with its job data for search engines, is on Jobiba.
@@ -89,12 +95,21 @@ Yes. The careers page is ordinary page content. If a caching plugin keeps the pa
 
 == Screenshots ==
 
-1. The careers page in the site's own theme.
-2. One job on the careers page, with the Apply button.
-3. Posting a job from WordPress.
-4. The settings.
+1. The Board template: a panel with your numbers, the search box and the filters, then one card for each job.
+2. The Cards template.
+3. The By place template: the jobs grouped under the place each one is in.
+4. The Spotlight template in a chosen colour: your newest job in a large panel.
+5. One job on the careers page, with the Apply button.
+6. Posting a job from WordPress.
+7. The settings, with the five templates, the colour and the corners.
 
 == Changelog ==
+
+= 1.1.0 =
+* Five templates for the careers page: Board, Cards, By place, Spotlight and Classic list. Choose one in Jobiba → Settings, in the block, or with `layout="cards"` in the shortcode.
+* A colour of your own for the buttons and marks, and soft, round or square corners.
+* Filters by place and by job type beside the search box, and a styled view of one job with the Apply button at the top and at the foot.
+* After this update the careers page uses the Board template. To keep the earlier look, choose "Classic list" in Jobiba → Settings.
 
 = 1.0.1 =
 * The settings screen checks each form's security token in the same place where it reads the form. Nothing works differently.
@@ -103,6 +118,9 @@ Yes. The careers page is ordinary page content. If a caching plugin keeps the pa
 * First version: the careers page (block and shortcode), job posting, closing, and the WooCommerce compatibility declarations.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+New templates for the careers page. After the update the page uses the Board template; choose "Classic list" in the settings to keep the earlier look.
 
 = 1.0.1 =
 A small tidy-up of the settings screen's code. Nothing works differently.

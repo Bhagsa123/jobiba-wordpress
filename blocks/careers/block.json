@@ -5,13 +5,14 @@
 	"title": "Jobiba Careers",
 	"category": "widgets",
 	"icon": "businessperson",
-	"description": "Your open jobs on Jobiba, in your theme's own look. People apply on Jobiba.",
+	"description": "Your open jobs on Jobiba as a careers page, in one of five templates. People apply on Jobiba.",
 	"keywords": [ "jobs", "careers", "vacancies", "hiring" ],
 	"textdomain": "jobiba-careers",
 	"attributes": {
 		"limit": { "type": "number", "default": 0 },
 		"search": { "type": "boolean", "default": true },
-		"details": { "type": "string", "enum": [ "site", "jobiba" ], "default": "site" }
+		"details": { "type": "string", "enum": [ "site", "jobiba" ], "default": "site" },
+		"layout": { "type": "string", "enum": [ "", "board", "cards", "places", "spotlight", "classic" ], "default": "" }
 	},
 	"supports": {
 		"html": false,
